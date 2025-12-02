@@ -30,8 +30,14 @@ jobs:
       id: auth
       uses: 'google-github-actions/auth@v2'
       with:
-        credentials_json: '${{ secrets.GCP_SA_KEY }}'
+        workload_identity_provider: 'projects/345879283916/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+        service_account: 'github-actions-runner@forecasting-project-479913.iam.gserviceaccount.com'
 
+    - name: 5. Set up Cloud SDK
+      uses: 'google-github-actions/setup-gcloud@v2'
+      with:
+        version: '>= 416.0.0'
+        
     - name: 5. Jalankan Monitor Drift (Forecasting)
       id: monitor_step
       # Pastikan path script monitor.py benar relatif terhadap root repo
