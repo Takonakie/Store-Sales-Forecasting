@@ -4,5 +4,4 @@ pandas
 scikit-learn
 xgboost
 joblib
-google-cloud-storage
 evidently

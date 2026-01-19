@@ -1,0 +1,46 @@
+name: Forecasting Pipeline CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.10"
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    # Test Training Script
+    # Ini memastikan tidak ada syntax error dan model bisa dibuat
+    - name: Run Training Pipeline
+      run: python train.py
+
+    # Opsional: Test Monitoring (Hanya akan print 'Log kosong' di awal, tapi memastikan script jalan)
+    - name: Run Monitoring Script (Dry Run)
+      run: python monitor.py
+
+    # Docker Build
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: Build Docker Image
+      uses: docker/build-push-action@v4
+      with:
+        context: .
+        file: ./Dockerfile
+        push: false # Ubah ke true jika sudah connect ke DockerHub
+        tags: forecasting-api:latest
